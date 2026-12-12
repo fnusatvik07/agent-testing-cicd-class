@@ -1,3 +1,4 @@
+# Any change in this file re-runs the agent evals in CI.
 """The tools our QuickBite agent can use, and the data behind them."""
 
 import json
