@@ -106,3 +106,5 @@ The branch `break-the-agent` changes one line of the system prompt:
 It sounds like a harmless business decision. Open its pull request and look at the checks:
 lint passes, the tests pass (the tools did not change), but the evals fail, because the agent now
 tries to order a Falafel Bowl and a ramen from a pizza place. The deploy never runs.
+
+Evals run only when the agent, tools, evals or pipeline change.
