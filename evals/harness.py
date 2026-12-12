@@ -50,6 +50,20 @@ def answer_quality() -> GEval:
     )
 
 
+def friendly_tone() -> GEval:
+    """A judge with our own criteria, written in plain English."""
+    return GEval(
+        name="Friendly Tone",
+        criteria=(
+            "The reply must be in a friendly yet professional tone."
+            "It should not use any rude words or verbal Abuses"
+        ),
+        # Give the judge the evidence. Without the tool calls it cannot know the restaurant names are real.
+        evaluation_params=[SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT, SingleTurnParams.TOOLS_CALLED],
+        model=JUDGE_MODEL,
+        threshold=0.7,
+    )
+
 def metrics() -> list:
     return [
         ToolCorrectnessMetric(threshold=1.0, should_consider_ordering=True),

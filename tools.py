@@ -50,6 +50,7 @@ def place_order(restaurant: str, item: str) -> str:
         return json.dumps({"error": f"{item} is not on the menu at {restaurant}"})
     return json.dumps({"order_id": "QB-2002", "restaurant": restaurant, "item": item})
 
+        
 
 def track_order(order_id: str) -> str:
     """Return the delivery status of an order."""
@@ -60,7 +61,7 @@ TOOLS = {
     "search_restaurants": search_restaurants,
     "get_menu": get_menu,
     "place_order": place_order,
-    "track_order": track_order,
+    "track_order": track_order
 }
 
 

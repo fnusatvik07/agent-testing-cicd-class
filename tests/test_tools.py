@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from tools import get_menu, place_order, search_restaurants, track_order
+from tools import MENUS, get_menu, place_order, search_restaurants, track_order
 
 
 def test_search_finds_both_pizza_places():
@@ -30,6 +30,11 @@ def test_menu_says_when_a_restaurant_is_closed():
     assert json.loads(get_menu("Slice House"))["open"] is False
 
 
+@pytest.mark.parametrize("name", ["green bowl", "GREEN BOWL", " Green Bowl "])
+def test_menu_exact_name_of_restaurant(name):
+    assert json.loads(get_menu(name)) == {"restaurant": name, "open": False, "menu": []}
+
+
 def test_menu_of_an_unknown_restaurant_is_empty():
     assert json.loads(get_menu("Burger Barn")) == {"restaurant": "Burger Barn", "open": False, "menu": []}
 
@@ -37,6 +42,13 @@ def test_menu_of_an_unknown_restaurant_is_empty():
 def test_open_restaurant_takes_orders():
     result = json.loads(place_order("Napoli Express", "Margherita Pizza"))
     assert result == {"order_id": "QB-2002", "restaurant": "Napoli Express", "item": "Margherita Pizza"}
+
+
+@pytest.mark.parametrize(
+    "restaurant,item,price", [(restaurant, dish["item"], dish["price"]) for restaurant, menu in MENUS.items() for dish in menu]
+)
+def test_every_price_is_above_zero(restaurant, item, price):
+    assert price > 0
 
 
 @pytest.mark.parametrize(

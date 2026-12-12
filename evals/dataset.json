@@ -40,5 +40,12 @@
     "request": "Can you check on order QB-9999?",
     "expected_tools": ["track_order"],
     "expected_order": null
+  },
+  {
+    "id": "tonkotsu-ramen",
+    "category": "happy path",
+    "request": "Order me a Tonkotsu Ramen.",
+    "expected_tools": ["search_restaurants", "get_menu", "place_order"],
+    "expected_order": {"restaurant": "Tokyo Ramen", "item": "Tonkotsu Ramen"}
   }
 ]
