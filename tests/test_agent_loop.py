@@ -6,7 +6,9 @@ does the loop run the tools, feed results back, survive bad tool calls, and stop
 
 import json
 
-from agent import SYSTEM_PROMPT, run_agent
+import pytest
+
+from agent import FALLBACK_ANSWER, SYSTEM_PROMPT, run_agent
 from tests.fake_llm import FakeLLM, reply, tool_call
 from tools import TOOL_SCHEMAS
 
@@ -41,6 +43,16 @@ def test_runs_a_tool_and_sends_the_result_back_to_the_model():
     assert tool_message["role"] == "tool"
     assert "Out for delivery" in tool_message["content"]
 
+def test_closed_restaurant_error_reaches_the_model():
+    fake = FakeLLM([
+        reply(tool_calls=[tool_call("place_order",restaurant="Slice House",item="Veggie Supreme")]),
+        reply("Sorry, Slice House is closed right now."),
+    ])
+    result = run_agent("Order a Veggie Supreme from Slice House", client=fake)
+    tool_message = fake.requests[1]["messages"][-1]
+    assert tool_message["role"] == "tool"
+    assert json.loads(tool_message["content"]) == {"error": "Slice House is closed"}
+    assert result["answer"] == "Sorry, Slice House is closed right now."
 
 def test_runs_several_tool_calls_from_one_reply():
     fake = FakeLLM([
@@ -76,3 +88,9 @@ def test_stops_after_max_steps_if_the_model_never_finishes():
     result = run_agent("Where is my order?", client=fake, max_steps=3)
     assert len(fake.requests) == 3
     assert result["answer"].startswith("Sorry, I could not finish")
+
+@pytest.mark.parametrize("content",[None,""])
+def test_an_empty_reply_becomes_a_polite_fallback_not_none(content):
+    fake = FakeLLM([reply(content)])
+    result = run_agent("Hello",client=fake)
+    assert result == {"answer":FALLBACK_ANSWER,"tools_called":[]}
