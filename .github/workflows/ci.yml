@@ -98,6 +98,10 @@ jobs:
           fi
       - name: Run the agent evals (${{ env.EVAL_SET }} set)
         run: deepeval test run evals/ --color no
+      # Thresholds catch "not good enough". This catches "worse than before", even above the threshold.
+      - name: Fail if any score dropped below the baseline
+        if: always()
+        run: set -o pipefail && python evals/regression.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Write the results to the run page
         if: always()
         run: python evals/report.py >> "$GITHUB_STEP_SUMMARY"
