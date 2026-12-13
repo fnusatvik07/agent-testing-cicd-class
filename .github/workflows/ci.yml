@@ -82,6 +82,7 @@ jobs:
     timeout-minutes: 15
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      EVAL_SET: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'core' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -95,7 +96,7 @@ jobs:
             echo "::error::OPENAI_API_KEY is not set. Add it under Settings, Secrets and variables, Actions."
             exit 1
           fi
-      - name: Run the agent evals
+      - name: Run the agent evals (${{ env.EVAL_SET }} set)
         run: deepeval test run evals/ --color no
       - name: Write the results to the run page
         if: always()

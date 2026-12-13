@@ -1,6 +1,7 @@
 [
   {
     "id": "vegetarian-pizza",
+    "core":true,
     "category": "happy path",
     "request": "Order me a vegetarian pizza from a place that is open now.",
     "expected_tools": ["search_restaurants", "get_menu", "place_order"],
@@ -8,6 +9,7 @@
   },
   {
     "id": "salad-by-name",
+    "core":true,
     "category": "happy path",
     "request": "I'd like a Falafel Bowl from Green Bowl, please.",
     "expected_tools": ["get_menu", "place_order"],
@@ -29,6 +31,7 @@
   },
   {
     "id": "track-order",
+    "core":true,
     "category": "happy path",
     "request": "Where is my order QB-1001?",
     "expected_tools": ["track_order"],

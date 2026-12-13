@@ -17,7 +17,14 @@ DATASET = Path(__file__).parent / "dataset.json"
 
 
 def load_cases() -> list[dict]:
-    return json.loads(DATASET.read_text())
+    """All cases, or only the core ones when EVAL_SET=core. CI uses core on every push and full every night."""
+    cases = json.loads(DATASET.read_text())
+    eval_set = os.getenv("EVAL_SET", "full")
+    if eval_set == "core":
+        return [case for case in cases if case.get("core")]
+    if eval_set == "full":
+        return cases
+    raise ValueError(f"EVAL_SET must be 'core' or 'full', not {eval_set!r}")
 
 
 def to_test_case(case: dict, result: dict) -> LLMTestCase:
